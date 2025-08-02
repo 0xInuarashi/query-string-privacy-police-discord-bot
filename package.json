@@ -1,0 +1,18 @@
+{
+  "name": "query-string-privacy-police-discord-bot",
+  "version": "1.0.0",
+  "description": "A Discord bot that removes tracking parameters from social media URLs",
+  "main": "index.js",
+  "scripts": {
+    "start": "node index.js",
+    "dev": "node index.js",
+    "test": "node test.js"
+  },
+  "keywords": ["discord", "bot", "privacy", "tracker", "url"],
+  "author": "",
+  "license": "MIT",
+  "dependencies": {
+    "discord.js": "^14.14.1",
+    "dotenv": "^16.3.1"
+  }
+}
