@@ -1,77 +1,6 @@
 // Test file for tracker sanitization functions
-const { URL } = require('url');
-
-// Import the same constants and functions from index.js
-const TRACKING_PARAMS = [
-    // YouTube
-    'si', 'feature', 'app', 'gclid', 'fbclid', 'igshid',
-    // Instagram
-    'igsh', 'igshid', 'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
-    // Facebook
-    'fbclid', 'fb_source', 'fb_ref', 'ref', 'hrc', 'refsrc',
-    // Twitter/X
-    's', 't', 'ref_src', 'ref_url', 'twclid',
-    // General tracking
-    'utm_source', 'utm_medium', 'utm_campaign', 'utm_content', 'utm_term',
-    'gclid', 'dclid', 'msclkid', 'mc_cid', 'mc_eid',
-    '_ga', '_gl', 'wbraid', 'gbraid'
-];
-
-const MONITORED_DOMAINS = [
-    'youtube.com', 'youtu.be', 'm.youtube.com', 'www.youtube.com',
-    'instagram.com', 'www.instagram.com', 'm.instagram.com',
-    'facebook.com', 'www.facebook.com', 'm.facebook.com', 'fb.com',
-    'twitter.com', 'www.twitter.com', 'm.twitter.com', 'x.com', 'www.x.com'
-];
-
-function cleanUrl(url) {
-    try {
-        const urlObj = new URL(url);
-        
-        // Check if this is a domain we monitor
-        const isMonitored = MONITORED_DOMAINS.some(domain => 
-            urlObj.hostname === domain || urlObj.hostname.endsWith('.' + domain)
-        );
-        
-        if (!isMonitored) {
-            return null; // Don't process URLs from unmonitored domains
-        }
-        
-        let hasTrackers = false;
-        
-        // Remove tracking parameters
-        TRACKING_PARAMS.forEach(param => {
-            if (urlObj.searchParams.has(param)) {
-                urlObj.searchParams.delete(param);
-                hasTrackers = true;
-            }
-        });
-        
-        // Return cleaned URL only if trackers were found
-        return hasTrackers ? urlObj.toString() : null;
-    } catch (error) {
-        return null; // Invalid URL
-    }
-}
-
-function extractAndCleanUrls(message) {
-    // Regex to find URLs
-    const urlRegex = /https?:\/\/[^\s<>"\[\]{}|\\^`]+/gi;
-    const urls = message.match(urlRegex) || [];
-    
-    let cleanedMessage = message;
-    let hasTrackers = false;
-    
-    urls.forEach(url => {
-        const cleanedUrl = cleanUrl(url);
-        if (cleanedUrl) {
-            cleanedMessage = cleanedMessage.replace(url, cleanedUrl);
-            hasTrackers = true;
-        }
-    });
-    
-    return hasTrackers ? cleanedMessage : null;
-}
+// Import functions and constants from tools.js
+const { cleanUrl, extractAndCleanUrls, TRACKING_PARAMS, MONITORED_DOMAINS } = require('./tools.js');
 
 // Test cases
 const testCases = [
@@ -125,16 +54,22 @@ const testCases = [
     
     // Twitter/X tests
     {
-        name: "Twitter with s parameter",
+        name: "Twitter with s parameter (should keep s, remove t)",
         input: "https://twitter.com/user/status/123?s=20&t=abc123",
-        expected: "https://twitter.com/user/status/123",
+        expected: "https://twitter.com/user/status/123?s=20",
         shouldClean: true
     },
     {
-        name: "X.com with tracking",
+        name: "X.com with tracking (should keep s, remove ref_src)",
         input: "https://x.com/user/status/123?s=20&ref_src=twsrc",
-        expected: "https://x.com/user/status/123",
+        expected: "https://x.com/user/status/123?s=20",
         shouldClean: true
+    },
+    {
+        name: "Twitter with only s parameter (should not clean)",
+        input: "https://twitter.com/user/status/123?s=20",
+        expected: null,
+        shouldClean: false
     },
     
     // Non-monitored domains
