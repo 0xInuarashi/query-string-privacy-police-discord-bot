@@ -45,9 +45,11 @@ The bot removes common tracking parameters including:
    ```bash
    cp .env.example .env
    ```
-   Edit `.env` and add your bot token:
+   Edit `.env` and configure your settings:
    ```
    DISCORD_TOKEN=your_bot_token_here
+   WEB_PORT=3000
+   WEB_SERVER=false
    ```
 
 4. **Invite the bot to your server:**
@@ -60,6 +62,29 @@ The bot removes common tracking parameters including:
    ```bash
    npm start
    ```
+
+## Web Interface
+
+The bot also provides an optional web interface where users can:
+
+1. Paste URLs with tracking parameters
+2. Get cleaned versions of those URLs
+3. See which tracking parameters were removed
+4. Copy the cleaned URL to clipboard
+
+### Enabling the Web Interface
+
+The web interface is disabled by default. To enable it, set `WEB_SERVER=true` in your `.env` file:
+
+```
+WEB_SERVER=true
+WEB_PORT=3000
+```
+
+### Accessing the Web Interface
+
+When enabled, the web interface runs on the specified port (default: 3000). You can access it at: http://localhost:3000
+You can change the port by setting the `WEB_PORT` environment variable in your `.env` file.
 
 ## Required Permissions
 

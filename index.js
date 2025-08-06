@@ -4,6 +4,9 @@ require('dotenv').config();
 // Import URL cleaning tools
 const { cleanUrl, extractAndCleanUrls, TRACKING_PARAMS, MONITORED_DOMAINS } = require('./tools.js');
 
+// Import web server
+const { startWebServer } = require('./http.js');
+
 const client = new Client({
     intents: [
         GatewayIntentBits.Guilds,
@@ -49,6 +52,15 @@ client.on('messageCreate', async (message) => {
 client.on('error', (error) => {
     console.error('Discord client error:', error);
 });
+
+// Start the web server if enabled
+const WEB_SERVER = process.env.WEB_SERVER === 'true';
+if (WEB_SERVER) {
+    const WEB_PORT = process.env.WEB_PORT || 3000;
+    startWebServer(WEB_PORT);
+} else {
+    console.log('🌐 Web server disabled (WEB_SERVER=false)');
+}
 
 // Login to Discord
 const token = process.env.DISCORD_TOKEN;
